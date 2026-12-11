@@ -43,6 +43,35 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: kit/sito
+      - name: Passa il gioco compilato al Mac (app iPhone)
+        uses: actions/upload-artifact@v4
+        with:
+          name: sito-ios
+          retention-days: 1
+          path: |
+            kit/sito/index.html
+            kit/sito/openbor.js
+            kit/sito/openbor.wasm
+            kit/sito/game.pak
+            kit/sito/icon-192.png
+            kit/sito/icon-512.png
+  ios:
+    needs: build
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: sito-ios
+          path: sito-ios
+      - name: Crea l'app iPhone (IPA)
+        run: bash ios/build-ipa.sh sito-ios
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GoldenAxe-iPhone
+          path: ios/build/GoldenAxe.ipa
   deploy:
     needs: build
     runs-on: ubuntu-latest
